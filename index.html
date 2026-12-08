@@ -1,0 +1,278 @@
+<?php
+// Pak Sim Data Pro v2.0 - Pakistan Number & CNIC Database
+// API: https://wasifali.biz.id/public_apis/sim-info-api.php?search=
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pak Sim Data Pro - Pakistan Number &amp; CNIC Database</title>
+<style>
+:root{
+  --accent:#10b981; --accent2:#059669; --accent-soft:rgba(16,185,129,.14);
+  --bg:#070c09; --card:#101a14; --card2:#0b130e; --card3:#0d1712;
+  --border:#1d2c23; --text:#eaf2ec; --muted:#8ba294; --muted2:#6b7f72;
+  --danger:#ef4444; --radius:16px; --card-radius:16px;
+  --glow:0 0 0 rgba(0,0,0,0);
+}
+body.theme-blue{ --accent:#3b82f6; --accent2:#2563eb; --accent-soft:rgba(59,130,246,.14); }
+body.theme-purple{ --accent:#8b5cf6; --accent2:#7c3aed; --accent-soft:rgba(139,92,246,.14); }
+body.theme-gold{ --accent:#f59e0b; --accent2:#d97706; --accent-soft:rgba(245,158,11,.14); }
+body.theme-rose{ --accent:#f43f5e; --accent2:#e11d48; --accent-soft:rgba(244,63,94,.14); }
+body.theme-teal{ --accent:#06b6d4; --accent2:#0891b2; --accent-soft:rgba(6,182,212,.14); }
+body.light{
+  --bg:#eef3ef; --card:#ffffff; --card2:#f2f6f2; --card3:#e9f0ea;
+  --border:#d5e0d7; --text:#12211a; --muted:#5b6f62; --muted2:#7d8f83;
+}
+body.card-neon{ --card-radius:18px; --glow:0 0 22px var(--accent-soft), 0 0 0 1px var(--accent); }
+body.card-sharp{ --card-radius:6px; --glow:none; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{ background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; min-height:100vh; }
+.app{ max-width:480px; margin:0 auto; min-height:100vh; padding:14px 14px 92px; position:relative; }
+
+/* ---------- Header ---------- */
+.header{ display:flex; align-items:center; gap:12px; padding:6px 2px 16px; }
+.logo{ width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; flex:0 0 auto; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+.logo svg{ width:30px; height:30px; }
+.header h1{ font-size:21px; font-weight:800; letter-spacing:.2px; display:flex; align-items:center; gap:8px; }
+.pro-badge{ font-size:10px; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; padding:3px 8px; border-radius:20px; letter-spacing:.5px; }
+.header p{ font-size:12.5px; color:var(--muted); margin-top:3px; }
+.icon-btn{ margin-left:auto; width:44px; height:44px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.icon-btn svg{ width:22px; height:22px; }
+
+/* ---------- Views ---------- */
+.view{ display:none; }
+.view.active{ display:block; }
+
+/* ---------- Search panel ---------- */
+.panel{ background:var(--card); border:1px solid var(--border); border-radius:var(--card-radius); padding:14px; box-shadow:var(--glow); }
+.tabs{ display:flex; background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:4px; gap:4px; }
+.tab{ flex:1; border:none; background:transparent; color:var(--muted); font-size:13px; font-weight:700; padding:10px 4px; border-radius:9px; cursor:pointer; white-space:nowrap; }
+.tab.active{ background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; }
+.input-row{ display:flex; align-items:center; gap:8px; background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:6px 6px 6px 12px; margin-top:12px; }
+.input-row svg{ width:20px; height:20px; color:var(--accent); flex:0 0 auto; }
+.input-row input{ flex:1; min-width:0; background:transparent; border:none; outline:none; color:var(--text); font-size:19px; font-weight:700; letter-spacing:.5px; }
+.input-row input::placeholder{ color:var(--muted2); font-weight:600; font-size:15px; }
+.clear-btn{ width:34px; height:34px; border:none; border-radius:9px; background:rgba(239,68,68,.16); color:#f87171; font-size:17px; font-weight:700; cursor:pointer; flex:0 0 auto; display:none; }
+.paste-btn{ border:none; border-radius:9px; background:var(--accent-soft); color:var(--accent); font-size:13px; font-weight:800; padding:9px 12px; cursor:pointer; flex:0 0 auto; }
+.valid-line{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; font-size:12.5px; color:var(--muted); min-height:20px; }
+.valid-line b{ color:var(--text); font-weight:700; }
+.ok-pill{ background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:20px; }
+.err-pill{ background:rgba(239,68,68,.12); color:#f87171; border:1px solid rgba(239,68,68,.5); font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:20px; }
+.search-btn{ width:100%; margin-top:14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:16px; font-weight:800; padding:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px; box-shadow:0 8px 20px rgba(0,0,0,.3); }
+.search-btn:disabled{ opacity:.6; cursor:default; }
+.search-btn svg{ width:20px; height:20px; }
+
+/* ---------- Results ---------- */
+.results-head{ display:flex; align-items:center; gap:10px; margin:20px 2px 12px; }
+.results-head h2{ font-size:17px; font-weight:800; }
+.count-pill{ background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:800; padding:4px 11px; border-radius:20px; }
+.verified{ margin-left:auto; color:var(--accent); font-size:13px; font-weight:700; }
+.record{ background:var(--card); border:1px solid var(--border); border-radius:var(--card-radius); padding:14px; margin-bottom:14px; box-shadow:var(--glow); }
+.rec-top{ display:flex; align-items:flex-start; gap:12px; }
+.avatar{ width:52px; height:52px; border-radius:13px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.rec-name{ font-size:17px; font-weight:800; text-transform:uppercase; line-height:1.25; }
+.op-badge{ display:inline-block; margin-top:6px; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:800; padding:3px 11px; border-radius:20px; }
+.star-btn{ margin-left:auto; width:42px; height:42px; border-radius:11px; border:1px solid var(--border); background:var(--card2); color:var(--muted); cursor:pointer; flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
+.star-btn svg{ width:21px; height:21px; }
+.star-btn.faved{ color:#fbbf24; border-color:#fbbf24; }
+.star-btn.faved svg{ fill:#fbbf24; }
+.field{ background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin-top:11px; display:flex; align-items:center; gap:10px; }
+.field .flabel{ font-size:10.5px; letter-spacing:1px; color:var(--muted); font-weight:700; }
+.field .fvalue{ font-size:16.5px; font-weight:800; margin-top:3px; word-break:break-word; }
+.field .ftext{ flex:1; min-width:0; }
+.field .fvalue.addr{ font-size:14.5px; font-weight:700; line-height:1.45; }
+.mini-btn{ border:1px solid var(--border); background:var(--card3); color:var(--text); font-size:12.5px; font-weight:700; padding:8px 13px; border-radius:20px; cursor:pointer; flex:0 0 auto; }
+.mini-btn.green{ background:transparent; border:1px solid var(--accent); color:var(--accent); }
+.actions{ display:flex; gap:8px; margin-top:14px; }
+.act-btn{ flex:1; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:13px; font-weight:700; padding:11px 4px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+.act-btn svg{ width:16px; height:16px; color:var(--accent); }
+.msg{ text-align:center; color:var(--muted); font-size:14px; padding:26px 10px; line-height:1.6; }
+.msg.err{ color:#f87171; }
+.spinner{ width:22px; height:22px; border:3px solid var(--accent-soft); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 10px; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* ---------- History / Favorites ---------- */
+.page-head{ display:flex; align-items:center; justify-content:space-between; margin:4px 2px 14px; }
+.page-head h2{ font-size:19px; font-weight:800; }
+.clear-all{ border:1px solid var(--border); background:var(--card); color:var(--text); font-size:13px; font-weight:700; padding:8px 15px; border-radius:20px; cursor:pointer; }
+.hist-item{ background:var(--card); border:1px solid var(--border); border-radius:var(--card-radius); padding:13px; margin-bottom:11px; display:flex; gap:12px; align-items:center; box-shadow:var(--glow); }
+.type-badge{ min-width:62px; text-align:center; background:var(--accent-soft); color:var(--accent); font-size:11px; font-weight:800; padding:9px 6px; border-radius:10px; flex:0 0 auto; }
+.hist-item .hinfo{ flex:1; min-width:0; }
+.hist-item .hnum{ font-size:16px; font-weight:800; }
+.hist-item .hmeta{ font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.4; }
+.hist-item .hbtns{ display:flex; gap:7px; flex:0 0 auto; }
+.empty{ background:var(--card); border:1px solid var(--border); border-radius:var(--card-radius); padding:44px 22px; text-align:center; box-shadow:var(--glow); }
+.empty .star-big{ width:74px; height:74px; border-radius:18px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
+.empty .star-big svg{ width:38px; height:38px; }
+.empty h3{ font-size:19px; font-weight:800; margin-bottom:10px; }
+.empty p{ color:var(--muted); font-size:14px; line-height:1.65; }
+
+/* ---------- Settings ---------- */
+.set-card{ background:var(--card); border:1px solid var(--border); border-radius:var(--card-radius); padding:16px; margin-bottom:14px; box-shadow:var(--glow); }
+.set-row{ display:flex; align-items:center; gap:13px; }
+.set-ico{ width:50px; height:50px; border-radius:13px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.set-ico svg{ width:25px; height:25px; color:#fff; }
+.set-row h3{ font-size:16px; font-weight:800; }
+.set-row p{ font-size:12.5px; color:var(--muted); margin-top:3px; }
+.toggle{ margin-left:auto; width:56px; height:32px; border-radius:20px; border:none; background:#2a3a30; cursor:pointer; position:relative; flex:0 0 auto; transition:background .2s; }
+body.light .toggle{ background:#cbd5cd; }
+.toggle::after{ content:""; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#fff; transition:left .2s; }
+.toggle.on{ background:var(--accent); }
+.toggle.on::after{ left:28px; }
+.set-card h3.title{ font-size:16px; font-weight:800; margin-bottom:4px; }
+.set-card p.desc{ font-size:13px; color:var(--muted); line-height:1.55; margin-bottom:14px; }
+.theme-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.theme-opt{ background:var(--card2); border:1.5px solid var(--border); border-radius:13px; padding:13px 6px 11px; cursor:pointer; text-align:center; }
+.theme-opt.selected{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.theme-dot{ width:38px; height:38px; border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; font-weight:800; }
+.theme-opt span{ font-size:12px; font-weight:700; }
+.style-row{ display:flex; gap:9px; }
+.style-btn{ flex:1; border:1.5px solid var(--border); background:var(--card2); color:var(--muted); font-size:13px; font-weight:700; padding:11px 4px; border-radius:11px; cursor:pointer; }
+.style-btn.selected{ border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+.store-row{ display:flex; align-items:center; gap:10px; padding:13px 0; }
+.store-row + .store-row{ border-top:1px solid var(--border); }
+.store-row h4{ font-size:14.5px; font-weight:800; }
+.store-row p{ font-size:12px; color:var(--muted); margin-top:3px; }
+.store-row .mini-btn{ margin-left:auto; }
+.version{ text-align:center; padding:8px 0 4px; }
+.version h3{ font-size:17px; font-weight:800; }
+.version p{ font-size:12.5px; color:var(--muted); margin-top:5px; line-height:1.5; }
+
+/* ---------- Bottom nav ---------- */
+.bottom-nav{ position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--border); z-index:50; }
+.bottom-nav .nav-in{ max-width:480px; margin:0 auto; display:flex; padding:8px 10px calc(10px + env(safe-area-inset-bottom)); }
+.nav-item{ flex:1; border:none; background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; padding:9px 4px 7px; border-radius:13px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.nav-item svg{ width:23px; height:23px; }
+.nav-item.active{ background:var(--accent-soft); color:var(--accent); }
+.toast{ position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px); background:#1c2b22; color:#eaf2ec; border:1px solid var(--accent); padding:11px 18px; border-radius:11px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none; transition:all .25s; z-index:99; white-space:nowrap; }
+body.light .toast{ background:#12211a; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 6.5h6"/><circle cx="9.5" cy="12" r="1.1" fill="#fff" stroke="none"/><circle cx="14.5" cy="12" r="1.1" fill="#fff" stroke="none"/><circle cx="9.5" cy="16" r="1.1" fill="#fff" stroke="none"/><circle cx="14.5" cy="16" r="1.1" fill="#fff" stroke="none"/></svg>
+    </div>
+    <div>
+      <h1>Pak Sim Data <span class="pro-badge">PRO</span></h1>
+      <p>Pakistan Number &amp; CNIC Database</p>
+    </div>
+    <button class="icon-btn" id="moonBtn" title="Dark / Light mode" aria-label="Toggle theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+    </button>
+  </div>
+
+  <!-- ============ SEARCH VIEW ============ -->
+  <div class="view active" id="view-search">
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" data-mode="auto" onclick="setMode('auto')">Auto Detect</button>
+        <button class="tab" data-mode="mobile" onclick="setMode('mobile')">Mobile Number</button>
+        <button class="tab" data-mode="cnic" onclick="setMode('cnic')">13-Digit CNIC</button>
+      </div>
+
+      <div class="input-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="tel" id="q" inputmode="numeric" autocomplete="off" placeholder="Enter Mobile / CNIC" maxlength="13" oninput="onInput()" onkeydown="if(event.key==='Enter') doSearch()">
+        <button class="clear-btn" id="clearBtn" onclick="clearInput()" title="Clear">×</button>
+        <button class="paste-btn" onclick="doPaste()">Paste</button>
+      </div>
+
+      <div class="valid-line" id="validLine"></div>
+
+      <button class="search-btn" id="searchBtn" onclick="doSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Search SIM / CNIC Data
+      </button>
+    </div>
+
+    <div id="results"></div>
+  </div>
+
+  <!-- ============ HISTORY VIEW ============ -->
+  <div class="view" id="view-history">
+    <div class="page-head">
+      <h2>All Search History</h2>
+      <button class="clear-all" onclick="clearHistory()">Clear All</button>
+    </div>
+    <div id="historyList"></div>
+  </div>
+
+  <!-- ============ FAVORITES VIEW ============ -->
+  <div class="view" id="view-favorites">
+    <div class="page-head">
+      <h2>Saved Favorites</h2>
+      <button class="clear-all" onclick="clearFavs()">Clear All</button>
+    </div>
+    <div id="favList"></div>
+  </div>
+
+  <!-- ============ SETTINGS VIEW ============ -->
+  <div class="view" id="view-settings">
+    <div class="set-card">
+      <div class="set-row">
+        <div class="set-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        </div>
+        <div>
+          <h3 id="darkTitle">Dark Mode Active</h3>
+          <p>Switch between Dark &amp; Light mode</p>
+        </div>
+        <button class="toggle on" id="darkToggle" onclick="toggleDark()" aria-label="Dark mode"></button>
+      </div>
+    </div>
+
+    <div class="set-card">
+      <h3 class="title">Theme Color Palette</h3>
+      <p class="desc">App ka color aur design change karne ke liye theme select karein:</p>
+      <div class="theme-grid" id="themeGrid"></div>
+      <h3 class="title" style="margin-top:18px;">UI Card Design Style</h3>
+      <div class="style-row" style="margin-top:10px;">
+        <button class="style-btn selected" data-style="" onclick="setCardStyle('',this)">Modern Pro</button>
+        <button class="style-btn" data-style="card-neon" onclick="setCardStyle('card-neon',this)">Neon Glow</button>
+        <button class="style-btn" data-style="card-sharp" onclick="setCardStyle('card-sharp',this)">Sharp Minimal</button>
+      </div>
+    </div>
+
+    <div class="set-card">
+      <h3 class="title">Storage &amp; Records</h3>
+      <div class="store-row">
+        <div><h4>Clear Search History</h4><p>Remove all recent search queries</p></div>
+        <button class="mini-btn" onclick="clearHistory()">Clear</button>
+      </div>
+      <div class="store-row">
+        <div><h4>Clear Saved Favorites</h4><p>Remove all starred records</p></div>
+        <button class="mini-btn" onclick="clearFavs()">Clear</button>
+      </div>
+    </div>
+
+    <div class="set-card version">
+      <h3>Pak Sim Data Pro v2.0</h3>
+      <p>Pakistan Mobile Number &amp; 13-Digit NADRA CNIC Verification</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ BOTTOM NAV ============ -->
+<div class="bottom-nav">
+  <div class="nav-in">
+    <button class="nav-item active" data-view="search" onclick="showView('search',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      Search
+    </button>
+    <button class="nav-item" data-view="history" onclick="showView('history',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      History
+    </button>
+    <button class="nav-item" data-view="favorites" onclick="showView('favorites',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+      Favorites
+    </button>
+    <button class="nav-item" data-view="settings" onclick="showView('settings',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1
