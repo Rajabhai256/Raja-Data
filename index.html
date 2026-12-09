@@ -82,7 +82,7 @@ body{ background:var(--bg); color:var(--text); font-family:system-ui,-apple-syst
 .mini-btn{ border:1px solid var(--border); background:var(--card3); color:var(--text); font-size:12.5px; font-weight:700; padding:8px 13px; border-radius:20px; cursor:pointer; flex:0 0 auto; }
 .mini-btn.green{ background:transparent; border:1px solid var(--accent); color:var(--accent); }
 .actions{ display:flex; gap:8px; margin-top:10px; }
-.act-btn{ flex:1; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:12.5px; font-weight:700; padding:9px 4px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; text-decoration:none; }
+.act-btn{ flex:1; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:12.5px; font-weight:700; padding:9px 4px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; text-decoration:none; white-space:nowrap; }
 .act-btn svg{ width:16px; height:16px; color:var(--accent); }
 .msg{ text-align:center; color:var(--muted); font-size:14px; padding:26px 10px; line-height:1.6; }
 .msg.err{ color:#f87171; }
@@ -154,7 +154,7 @@ body.light .toast{ background:#12211a; }
 .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 </style>
 </head>
-<body>
+<body class="light theme-purple">
 <div class="app">
 
   <div class="header">
@@ -231,10 +231,10 @@ body.light .toast{ background:#12211a; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
         </div>
         <div>
-          <h3 id="darkTitle">Dark Mode Active</h3>
+          <h3 id="darkTitle">Light Mode Active</h3>
           <p>Switch between Dark &amp; Light mode</p>
         </div>
-        <button class="toggle on" id="darkToggle" onclick="toggleDark()" aria-label="Dark mode"></button>
+        <button class="toggle" id="darkToggle" onclick="toggleDark()" aria-label="Dark mode"></button>
       </div>
     </div>
 
@@ -611,8 +611,8 @@ const THEMES = [
 ];
 function buildThemes(){
   $("themeGrid").innerHTML = THEMES.map((t,i)=>`
-    <div class="theme-opt ${i===0?'selected':''}" onclick="setTheme('${t.id}',this)">
-      <div class="theme-dot" style="background:${t.color}">${i===0?'✓':''}</div>
+    <div class="theme-opt ${t.id==='theme-purple'?'selected':''}" onclick="setTheme('${t.id}',this)">
+      <div class="theme-dot" style="background:${t.color}">${t.id==='theme-purple'?'✓':''}</div>
       <span>${t.name}</span>
     </div>`).join("");
 }
@@ -647,10 +647,16 @@ $("moonBtn").onclick = toggleDark;
   buildThemes();
   try{
     const th = localStorage.getItem("psd_theme");
-    if(th){ document.body.classList.add(th); document.querySelectorAll(".theme-opt").forEach(o=>{ const on = o.getAttribute("onclick")||""; const sel = on.includes("'"+th+"'"); o.classList.toggle("selected", sel); o.querySelector(".theme-dot").textContent = sel ? "✓" : ""; }); }
+    if(th !== null){
+      document.body.classList.remove("theme-blue","theme-purple","theme-gold","theme-rose","theme-teal");
+      if(th) document.body.classList.add(th);
+      document.querySelectorAll(".theme-opt").forEach(o=>{ const on = o.getAttribute("onclick")||""; const sel = on.includes("'"+th+"'"); o.classList.toggle("selected", sel); o.querySelector(".theme-dot").textContent = sel ? "✓" : ""; });
+    }
     const cs = localStorage.getItem("psd_cardstyle");
     if(cs){ document.body.classList.add(cs); document.querySelectorAll(".style-btn").forEach(b => b.classList.toggle("selected", b.dataset.style === cs)); }
-    if(localStorage.getItem("psd_dark") === "light"){ document.body.classList.add("light"); $("darkToggle").classList.remove("on"); $("darkTitle").textContent = "Light Mode Active"; }
+    const dk = localStorage.getItem("psd_dark");
+    if(dk === "dark"){ document.body.classList.remove("light"); $("darkToggle").classList.add("on"); $("darkTitle").textContent = "Dark Mode Active"; }
+    else if(dk === "light"){ document.body.classList.add("light"); $("darkToggle").classList.remove("on"); $("darkTitle").textContent = "Light Mode Active"; }
   }catch(e){}
   renderHistory(); renderLatest();
   renderFavs();
