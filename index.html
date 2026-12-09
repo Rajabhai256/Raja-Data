@@ -435,11 +435,11 @@ async function doPaste(){
 }
 
 /* ---------- search ---------- */
-async function doSearch(preset){
+async function doSearch(preset, opts){
   const d = preset ? digitsOnly(preset) : digitsOnly(qInput.value);
-  if(preset) { qInput.value = d; onInput(); }
+  if(preset && (!opts || opts.fillInput !== false)) { qInput.value = d; onInput(); }
   if(!d){ toast("Pehle number ya CNIC likhein"); qInput.focus(); return; }
-  let type = mode === "auto" ? detectType(d) : mode;
+  let type = (opts && opts.forceType) || (mode === "auto" ? detectType(d) : mode);
   if(!type){ toast("11-digit Mobile ya 13-digit CNIC likhein"); return; }
   if(type === "cnic" && d.length !== 13){ toast("CNIC 13 digits ka hona chahiye"); return; }
   if(type === "mobile" && d.length !== 11){ toast("Mobile 11 digits ka hona chahiye"); return; }
@@ -529,8 +529,7 @@ function recordHTML(r, i){
 }
 function searchByCNIC(cnicDigits){
   if(!cnicDigits || cnicDigits.length !== 13){ toast("CNIC available nahi"); return; }
-  setMode("cnic");
-  doSearch(cnicDigits);
+  doSearch(cnicDigits, { forceType:"cnic" });
 }
 function shareRecord(i){
   const r = viewRecords[i] || lastRecords[i]; if(!r) return;
@@ -573,8 +572,7 @@ function renderHistory(){
 function reSearch(idx){
   const it = loadJSON("psd_history")[idx]; if(!it) return;
   showView("search", document.querySelector('.nav-item[data-view="search"]'));
-  setMode(it.type === "cnic" ? "cnic" : "mobile");
-  doSearch(it.query);
+  doSearch(it.query, { fillInput:false, forceType: it.type === "cnic" ? "cnic" : "mobile" });
   window.scrollTo({ top:0, behavior:"smooth" });
 }
 function delHistory(idx){
