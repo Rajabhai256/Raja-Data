@@ -61,28 +61,28 @@ body{ background:var(--bg); color:var(--text); font-family:system-ui,-apple-syst
 .search-btn svg{ width:20px; height:20px; }
 
 /* ---------- Results ---------- */
-.results-head{ display:flex; align-items:center; gap:10px; margin:20px 2px 12px; }
+.results-head{ display:flex; align-items:center; gap:10px; margin:16px 2px 10px; }
 .results-head h2{ font-size:17px; font-weight:800; }
 .count-pill{ background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:800; padding:4px 11px; border-radius:20px; }
 .verified{ margin-left:auto; color:var(--accent); font-size:13px; font-weight:700; }
-.record{ background:var(--card); border:1px solid var(--border); border-radius:var(--card-radius); padding:14px; margin-bottom:14px; box-shadow:var(--glow); }
+.record{ background:var(--card); border:1px solid var(--border); border-radius:var(--card-radius); padding:12px; margin-bottom:12px; box-shadow:var(--glow); }
 .rec-top{ display:flex; align-items:flex-start; gap:12px; }
-.avatar{ width:52px; height:52px; border-radius:13px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.avatar{ width:48px; height:48px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
 .rec-name{ font-size:17px; font-weight:800; text-transform:uppercase; line-height:1.25; }
 .op-badge{ display:inline-block; margin-top:6px; background:var(--accent-soft); color:var(--accent); font-size:12px; font-weight:800; padding:3px 11px; border-radius:20px; }
 .star-btn{ margin-left:auto; width:42px; height:42px; border-radius:11px; border:1px solid var(--border); background:var(--card2); color:var(--muted); cursor:pointer; flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
 .star-btn svg{ width:21px; height:21px; }
 .star-btn.faved{ color:#fbbf24; border-color:#fbbf24; }
 .star-btn.faved svg{ fill:#fbbf24; }
-.field{ background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin-top:11px; display:flex; align-items:center; gap:10px; }
+.field{ background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:9px 11px; margin-top:9px; display:flex; align-items:center; gap:10px; }
 .field .flabel{ font-size:10.5px; letter-spacing:1px; color:var(--muted); font-weight:700; }
-.field .fvalue{ font-size:16.5px; font-weight:800; margin-top:3px; word-break:break-word; }
+.field .fvalue{ font-size:15.5px; font-weight:800; margin-top:2px; word-break:break-word; }
 .field .ftext{ flex:1; min-width:0; }
-.field .fvalue.addr{ font-size:14.5px; font-weight:700; line-height:1.45; }
+.field .fvalue.addr{ font-size:13px; font-weight:700; line-height:1.35; }
 .mini-btn{ border:1px solid var(--border); background:var(--card3); color:var(--text); font-size:12.5px; font-weight:700; padding:8px 13px; border-radius:20px; cursor:pointer; flex:0 0 auto; }
 .mini-btn.green{ background:transparent; border:1px solid var(--accent); color:var(--accent); }
-.actions{ display:flex; gap:8px; margin-top:14px; }
-.act-btn{ flex:1; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:13px; font-weight:700; padding:11px 4px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+.actions{ display:flex; gap:8px; margin-top:10px; }
+.act-btn{ flex:1; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:12.5px; font-weight:700; padding:9px 4px; border-radius:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; text-decoration:none; }
 .act-btn svg{ width:16px; height:16px; color:var(--accent); }
 .msg{ text-align:center; color:var(--muted); font-size:14px; padding:26px 10px; line-height:1.6; }
 .msg.err{ color:#f87171; }
@@ -195,6 +195,14 @@ body.light .toast{ background:#12211a; }
     </div>
 
     <div id="results"></div>
+    <div id="latestWrap" style="display:none;">
+      <div class="results-head">
+        <span style="color:var(--accent); display:flex; align-items:center;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <h2>Latest History</h2>
+        <button class="mini-btn" style="margin-left:auto;" onclick="showView('history', document.querySelector('.nav-item[data-view=history]'))">View All</button>
+      </div>
+      <div id="latestList"></div>
+    </div>
   </div>
 
   <!-- ============ HISTORY VIEW ============ -->
@@ -353,7 +361,7 @@ function saveHistory(type, query, name){
   const h = loadJSON("psd_history");
   h.unshift({ type, query, name: name || "", time: new Date().toLocaleString("en-US",{month:"numeric",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}) });
   saveJSON("psd_history", h.slice(0, 100));
-  renderHistory();
+  renderHistory(); renderLatest();
 }
 function favKey(r){ return (r.cnic||"") + "|" + (r.mobile||""); }
 function isFaved(r){ return loadJSON("psd_favs").some(f => favKey(f) === favKey(r)); }
@@ -516,14 +524,8 @@ function shareRecord(i){
 }
 
 /* ---------- history ---------- */
-function renderHistory(){
-  const h = loadJSON("psd_history");
-  const box = $("historyList");
-  if(!h.length){
-    box.innerHTML = `<div class="empty"><div class="star-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>No Search History</h3><p>Abhi tak koi search nahi ki gayi.<br>Search karein, history yahan save hogi.</p></div>`;
-    return;
-  }
-  box.innerHTML = h.map((it, idx)=>`
+function histItemHTML(it, idx){
+  return `
     <div class="hist-item">
       <div class="type-badge">${it.type === "cnic" ? "CNIC" : "MOBILE"}</div>
       <div class="hinfo">
@@ -534,7 +536,23 @@ function renderHistory(){
         <button class="mini-btn green" onclick="reSearch(${idx})">Search</button>
         <button class="mini-btn" onclick="delHistory(${idx})">✕</button>
       </div>
-    </div>`).join("");
+    </div>`;
+}
+function renderLatest(){
+  const h = loadJSON("psd_history").slice(0, 3);
+  const wrap = $("latestWrap");
+  if(!h.length){ wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  $("latestList").innerHTML = h.map((it, idx)=>histItemHTML(it, idx)).join("");
+}
+function renderHistory(){
+  const h = loadJSON("psd_history");
+  const box = $("historyList");
+  if(!h.length){
+    box.innerHTML = `<div class="empty"><div class="star-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>No Search History</h3><p>Abhi tak koi search nahi ki gayi.<br>Search karein, history yahan save hogi.</p></div>`;
+    return;
+  }
+  box.innerHTML = h.map((it, idx)=>histItemHTML(it, idx)).join("");
 }
 function reSearch(idx){
   const it = loadJSON("psd_history")[idx]; if(!it) return;
@@ -544,10 +562,10 @@ function reSearch(idx){
   window.scrollTo({ top:0, behavior:"smooth" });
 }
 function delHistory(idx){
-  const h = loadJSON("psd_history"); h.splice(idx,1); saveJSON("psd_history", h); renderHistory();
+  const h = loadJSON("psd_history"); h.splice(idx,1); saveJSON("psd_history", h); renderHistory(); renderLatest();
 }
 function clearHistory(){
-  saveJSON("psd_history", []); renderHistory(); toast("History cleared");
+  saveJSON("psd_history", []); renderHistory(); renderLatest(); toast("History cleared");
 }
 
 /* ---------- favorites ---------- */
@@ -579,7 +597,7 @@ function showView(v, btn){
   document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
   $("view-" + v).classList.add("active");
   document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n === btn || n.dataset.view === v));
-  if(v === "history") renderHistory();
+  if(v === "history") renderHistory(); renderLatest();
   if(v === "favorites") renderFavs();
   window.scrollTo({ top:0 });
 }
@@ -634,7 +652,7 @@ $("moonBtn").onclick = toggleDark;
     if(cs){ document.body.classList.add(cs); document.querySelectorAll(".style-btn").forEach(b => b.classList.toggle("selected", b.dataset.style === cs)); }
     if(localStorage.getItem("psd_dark") === "light"){ document.body.classList.add("light"); $("darkToggle").classList.remove("on"); $("darkTitle").textContent = "Light Mode Active"; }
   }catch(e){}
-  renderHistory();
+  renderHistory(); renderLatest();
   renderFavs();
 })();
 </script>
